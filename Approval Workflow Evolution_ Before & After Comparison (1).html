@@ -6,9 +6,7 @@
 <title>Approval Workflow Evolution: Before &amp; After Comparison</title>
 <meta name="claude:search" content="Interactive before/after comparison of a test plan approval user flow. Drag a slider, view side by side, overlay with opacity, or flip between the Legacy and New swimlane diagrams, with zoom and a summary of UX improvements.">
 <style>
-:root{--bg:#f6f7fb;--surface:#fff;--ink:#1b1f3b;--mute:#5b607a;--line:#dfe2ee;--accent:#5a57d9;--accent-soft:#e9e8fb;--good:#14806b;--chip:#1b1f3b;--chipt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12142a;--surface:#1b1e3a;--ink:#eceefb;--mute:#a2a7c6;--line:#303459;--accent:#9d9bff;--accent-soft:#2a2c57;--good:#52d1b4;--chip:#eceefb;--chipt:#12142a}}
-:root[data-theme="dark"]{--bg:#12142a;--surface:#1b1e3a;--ink:#eceefb;--mute:#a2a7c6;--line:#303459;--accent:#9d9bff;--accent-soft:#2a2c57;--good:#52d1b4;--chip:#eceefb;--chipt:#12142a}
+:root{--bg:#f6f7fb;--surface:#fff;--ink:#1b1f3b;--mute:#5b607a;--line:#dfe2ee;--accent:#5a57d9;--accent-soft:#e9e8fb;--good:#14806b;--chip:#1b1f3b;--chipt:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans","Segoe UI",system-ui,sans-serif}
@@ -29,8 +27,8 @@ button:focus-visible,[role=slider]:focus-visible,input:focus-visible{outline:3px
 .stack{display:flex;flex-direction:column;gap:18px;padding:0}
 .stage{position:relative;width:calc(var(--z,1)*100%);aspect-ratio:5488/1664;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 .stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;background:#fff}
-.tag{position:absolute;top:10px;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--chipt);font-size:.8rem;font-weight:600;z-index:3;pointer-events:none}
-.tag.l{left:10px}.tag.r{right:10px}
+.tag{position:absolute;top:6px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--chipt);font-size:.62rem;line-height:1.4;font-weight:600;z-index:3;pointer-events:none}
+.tag.l{left:6px}.tag.r{right:6px}
 #top{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0)}
 .handle{position:absolute;top:0;bottom:0;left:var(--p,50%);width:44px;margin-left:-22px;cursor:ew-resize;z-index:4;touch-action:none}
 .handle::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
@@ -141,7 +139,8 @@ h2{font-size:18px;font-weight:500;letter-spacing:-.01em;margin:48px 0 6px}
 (function(){
 var $=function(s){return document.querySelector(s)};
 var view=$('#view'),sl=$('#sl'),hd=$('#hd'),mode='slider',z=1,p=50;
-function setP(v){p=Math.max(0,Math.min(100,v));sl.style.setProperty('--p',p+'%');hd.setAttribute('aria-valuenow',Math.round(p))}
+function setP(v){p=Math.max(0,Math.min(100,v));sl.style.setProperty('--p',p+'%');hd.setAttribute('aria-valuenow',Math.round(p));tags()}
+function tags(){var l=sl.querySelector('.tag.l'),r=sl.querySelector('.tag.r'),x=p/100*sl.clientWidth;l.style.visibility=x>l.offsetLeft+l.offsetWidth?'visible':'hidden';r.style.visibility=x<r.offsetLeft?'visible':'hidden'}
 function posFrom(e){var r=sl.getBoundingClientRect();setP((e.clientX-r.left)/r.width*100)}
 var drag=false;
 hd.addEventListener('pointerdown',function(e){drag=true;hd.setPointerCapture(e.pointerId);e.preventDefault()});
@@ -156,6 +155,7 @@ hd.addEventListener('keydown',function(e){
   else if(e.key==='End'){setP(100);e.preventDefault()}
 });
 setP(50);
+if(window.ResizeObserver)new ResizeObserver(tags).observe(sl);
 var hints={slider:'Drag the handle or use ← / → keys. Zoom up to 250% to read decision diamonds.',side:'Legacy on top, New below, both shown in full.',overlay:'Use the opacity slider to fade from Legacy (0%) to New (100%).',flip:'Click the diagram or press Space to switch between Legacy and New.'};
 document.querySelectorAll('[data-mode]').forEach(function(b){b.addEventListener('click',function(){
   mode=b.dataset.mode;
